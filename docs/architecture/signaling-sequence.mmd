@@ -1,0 +1,65 @@
+
+sequenceDiagram
+
+    autonumber
+
+    participant A as Alice Browser
+    participant S as SentinelMeet Backend
+    participant B as Bob Browser
+    participant STUN as STUN/TURN Service
+
+    Note over A,B: Both participants have already been authorized.
+
+    A->>S: Connect to signaling server
+    B->>S: Connect to signaling server
+
+    S->>A: Signaling connection accepted
+    S->>B: Signaling connection accepted
+
+    A->>A: Create RTCPeerConnection
+    A->>A: Create SDP Offer
+    A->>A: Set Local Description
+
+    A->>S: Send SDP Offer
+    S->>S: Validate sender and recipient
+    S->>B: Forward SDP Offer
+
+    B->>B: Set Remote Description
+    B->>B: Create SDP Answer
+    B->>B: Set Local Description
+
+    B->>S: Send SDP Answer
+    S->>S: Validate sender and recipient
+    S->>A: Forward SDP Answer
+
+    A->>A: Set Remote Description
+
+    par ICE Candidate Gathering
+        A->>STUN: Discover network candidates
+        STUN-->>A: Candidate information
+    and
+        B->>STUN: Discover network candidates
+        STUN-->>B: Candidate information
+    end
+
+    A->>S: Send ICE Candidates
+    S->>B: Forward ICE Candidates
+
+    B->>S: Send ICE Candidates
+    S->>A: Forward ICE Candidates
+
+    Note over A,B: ICE connectivity checks select a usable path.
+
+    
+    alt Direct connectivity succeeds
+        A->>B: Encrypted WebRTC media
+        B-->>A: Encrypted WebRTC media
+    else TURN relay required
+        A->>STUN: Send media through TURN allocation
+        STUN->>B: Relay media
+        B->>STUN: Return media
+        STUN-->>A: Relay media
+    end
+
+
+    Note over A,B: Media connection established if negotiation succeeds.

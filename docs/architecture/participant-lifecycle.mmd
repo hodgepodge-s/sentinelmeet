@@ -1,0 +1,42 @@
+
+stateDiagram-v2
+
+    [*] --> AdmissionPending
+
+    AdmissionPending --> Authorized: OTP verified
+
+    AdmissionPending --> Rejected: Invalid or expired OTP
+
+    AdmissionPending --> Rejected: Rate limit exceeded
+
+    Authorized --> Connecting: WebRTC negotiation begins
+
+    Authorized --> Removed: Host revokes admission
+
+    Connecting --> Connected: Connection established
+
+    Connecting --> Failed: Negotiation failed
+
+    Connecting --> Removed: Host removes participant
+
+    Connected --> Disconnected: Connection lost
+
+    Connected --> Removed: Host removes participant
+
+    Disconnected --> Reconnecting: Recovery initiated
+
+    Disconnected --> Failed: Recovery not possible
+
+    Reconnecting --> Connected: Recovery successful
+
+    Reconnecting --> Failed: Retry limit reached
+
+    Reconnecting --> Removed: Authorization revoked
+
+    Failed --> Reconnecting: Manual retry allowed
+
+    Failed --> Removed: Access revoked
+
+    Rejected --> [*]
+
+    Removed --> [*]

@@ -1,0 +1,70 @@
+
+erDiagram
+
+    USERS ||--o{ MEETINGS : creates
+
+    USERS ||--o{ PARTICIPANTS : identifies
+
+    MEETINGS ||--o{ PARTICIPANTS : contains
+
+    MEETINGS ||--o{ MEETING_INVITES : issues
+
+    PARTICIPANTS ||--o{ PARTICIPANT_SESSIONS : owns
+
+    MEETINGS ||--o{ AUDIT_EVENTS : generates
+
+    USERS {
+        string id PK
+        string display_name
+        string email
+        datetime created_at
+    }
+
+    MEETINGS {
+        string id PK
+        string host_id FK
+        string title
+        string status
+        datetime created_at
+        datetime expires_at
+        datetime ended_at
+    }
+
+    PARTICIPANTS {
+        string id PK
+        string meeting_id FK
+        string user_id FK
+        string display_name
+        string role
+        string status
+        datetime joined_at
+        datetime left_at
+    }
+
+    MEETING_INVITES {
+        string id PK
+        string meeting_id FK
+        string otp_verifier
+        datetime expires_at
+        datetime consumed_at
+        integer attempts
+        datetime created_at
+    }
+
+    PARTICIPANT_SESSIONS {
+        string id PK
+        string participant_id FK
+        string session_token_hash
+        string status
+        datetime created_at
+        datetime expires_at
+    }
+
+    AUDIT_EVENTS {
+        string id PK
+        string meeting_id FK
+        string event_type
+        string actor_id
+        string details
+        datetime occurred_at
+    }

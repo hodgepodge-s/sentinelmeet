@@ -1,0 +1,37 @@
+
+stateDiagram-v2
+
+    [*] --> Created
+
+    Created --> Active: Host starts meeting
+
+    Created --> Expired: Meeting expiry reached
+
+    Active --> Ended: Host ends meeting
+
+    Active --> Expired: Maximum lifetime reached
+
+    Ended --> [*]
+
+    Expired --> [*]
+
+    note right of Created
+        Meeting exists.
+        Participants cannot join
+        until meeting becomes active.
+    end note
+
+    note right of Active
+        Authorized participants
+        may request admission.
+    end note
+
+    note right of Ended
+        No new admission.
+        Existing sessions revoked.
+    end note
+
+    note right of Expired
+        Meeting is no longer
+        available for admission.
+    end note

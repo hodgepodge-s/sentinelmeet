@@ -1,0 +1,81 @@
+
+flowchart TB
+
+    subgraph CLIENT["1. CLIENT LAYER"]
+        HOST["Host Browser"]
+        GUEST["Participant Browser"]
+
+        REACT1["React + TypeScript"]
+        REACT2["React + TypeScript"]
+
+        HOST --> REACT1
+        GUEST --> REACT2
+    end
+
+    subgraph APPLICATION["2. BACKEND - MODULAR MONOLITH"]
+        HTTP["HTTP API - Express"]
+        SOCKET["Real-Time Signaling - Socket.IO"]
+
+        subgraph MODULES["Application Modules"]
+            AUTH["Authentication Module"]
+            MEETING["Meeting Management Module"]
+            ACCESS["Authorization Module"]
+            SESSION["Session Management Module"]
+            OBS["Observability Module"]
+        end
+
+        HTTP --> AUTH
+        HTTP --> MEETING
+        HTTP --> ACCESS
+        HTTP --> SESSION
+
+        SOCKET --> ACCESS
+        SOCKET --> SESSION
+        SOCKET --> MEETING
+        SOCKET --> OBS
+    end
+
+    subgraph DATA["3. PERSISTENCE LAYER"]
+        DB[("SQLite Database")]
+
+        USERS["Users"]
+        MEETINGS["Meetings"]
+        PARTICIPANTS["Participants"]
+        INVITES["Meeting Invites"]
+        SESSIONS["Participant Sessions"]
+        AUDIT["Security Audit Events"]
+
+        DB --- USERS
+        DB --- MEETINGS
+        DB --- PARTICIPANTS
+        DB --- INVITES
+        DB --- SESSIONS
+        DB --- AUDIT
+    end
+
+    subgraph MEDIA["4. WEBRTC CONNECTIVITY"]
+        ICE["ICE Connectivity Engine"]
+        STUN["STUN Server"]
+        TURN["TURN Relay"]
+        PEERS["Peer-to-Peer Media Connection"]
+    end
+
+    REACT1 -->|"HTTPS / REST"| HTTP
+    REACT2 -->|"HTTPS / REST"| HTTP
+
+    REACT1 <-->|"WebSocket / Signaling"| SOCKET
+    REACT2 <-->|"WebSocket / Signaling"| SOCKET
+
+    AUTH --> DB
+    MEETING --> DB
+    ACCESS --> DB
+    SESSION --> DB
+    OBS --> DB
+
+    REACT1 <-->|"WebRTC Media"| ICE
+    REACT2 <-->|"WebRTC Media"| ICE
+
+    ICE <-->|"Connectivity Checks"| STUN
+    ICE <-->|"Relay when needed"| TURN
+
+    ICE <-->|"Direct or Relayed Media"| PEERS
